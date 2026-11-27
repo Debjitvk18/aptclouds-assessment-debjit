@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Published by the Workshop Planner when a Maintenance Job is completed.</description>
+    <isExposed>true</isExposed>
+    <lightningMessageFields>
+        <description>Vehicle of the completed job</description>
+        <fieldName>vehicleId</fieldName>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <description>The completed job</description>
+        <fieldName>jobId</fieldName>
+    </lightningMessageFields>
+    <masterLabel>JobCompleted</masterLabel>
+</LightningMessageChannel>
