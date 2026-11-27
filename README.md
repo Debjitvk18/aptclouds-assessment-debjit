@@ -1,58 +1,141 @@
-# Salesforce DX Project
+# Vechicle Maintenance 
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+# About the Project : 
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+A delivery company has a fleet of vans, trucks and motorbikes, and every vehicle needs servicing regularly. The workshop has a few service bays and a store of spare parts.
 
-## Prerequisites
+Before this app, the workshop had three everyday problems:
+- nobody could easily tell which vehicles were due for service,
+- two vehicles could get booked into the same bay at the same time,
+- parts were promised to a job and then turned out to be out of stock.
 
-Before you start, make sure you have:
+This Salesforce app fixes those three problems. It tracks every vehicle, plans services, books bays without clashes, reserves parts for each job, and warns the manager when a part is running low.
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+All my objects, fields and settings start with 'vm_', so they are easy to tell apart from standard Salesforce items.
 
-## Project Structure
+## How the project works 
 
-Your DX project follows this structure:
+1. A vehicle is added. Someone types in the vehicle's VIN (the 17-character number every vehicle has). Salesforce looks the VIN up on the free NHTSA website and fills in the make, model and year by itself. If the VIN is wrong, the vehicle is marked Invalid and the problem is saved in the error log.
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+2. Every night, the system checks which vehicles are due. Each vehicle type has its own rule. A van, for example, is due every 10,000 km or every 180 days, whichever comes first. For every vehicle that is due, the system creates a Draft maintenance job and ticks Service Due. The Fleet Manager gets a summary email.
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+3. The Fleet Manager books the job. On the Workshop Planner screen, they pick the vehicle and the system suggests the earliest free bay and time. They book it, and the job becomes Scheduled. If someone tries to put a job into a bay that is already busy at that time, Salesforce blocks it.
 
-## Get Started
+4. The mechanic adds parts. Each part added to the job is reserved from stock. If there isn't enough left, Salesforce refuses and shows a message.
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+5. The job is completed. The reserved parts are taken out of stock for good, and the vehicle's last service date and km are updated. The vehicle's service history refreshes automatically.
 
-## Common Salesforce CLI Commands
+6. Stock runs low. When a part's stock drops to or below its reorder level, the Fleet Manager gets a bell notification and areorder Task.
 
-Here are common CLI commands that you'll use the most:
+7. A job is cancelled. Any parts it had reserved go back into stock.
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
 
-## Use Agentforce Vibes to Build Lightning Apps
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+## Objects I created
 
-## Additional Resources
+Vehicle (vm_Vehicle__c):
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+One record per vehicle in the fleet.
 
+| Field | Type | What it's for |
+|---|---|---|
+| VIN | Text (17), unique | The vehicle's identification number |
+| Make, Model | Text | Filled in automatically from the VIN |
+| Year | Number | Filled in automatically from the VIN |
+| Vehicle Type | Picklist: Van, Truck, Motorbike | Decides how often it needs a service |
+| Odometer | Number | Current km reading |
+| Last Service Date | Date | When it was last serviced |
+| Last Service Km | Number | Km reading at the last service |
+| VIN Status | Picklist: Pending, Valid, Invalid | Result of the VIN lookup |
+| Service Due | Checkbox | Ticked by the nightly check |
+
+Part (vm_Part__c):
+
+One record per item in the parts store.
+
+| Field | Type | What it's for |
+|---|---|---|
+| SKU | Text, unique | Part code |
+| Stock On Hand | Number | How many are physically in the store |
+| Reserved | Number | How many are promised to open jobs |
+| Available | Formula | Stock On Hand − Reserved |
+| Reorder Level | Number | Below this we need to reorder |
+| Unit Cost | Currency | Price of one unit |
+| Reorder Flag | Checkbox | Ticked by the nightly check when stock is low |
+
+Service Bay (vm_Service_Bay__c)
+One record per bay in the workshop, with an Acti checkbox.
+
+Maintenance Job (vm_Maintenance_Job__c) :
+
+The main record: one service visit for one vehicle.
+
+| Field | Type | What it's for |
+|---|---|---|
+| Job Number | Auto number (JOB-0001) | Name of the job |
+| Vehicle | Lookup to Vehicle | Which vehicle is being serviced |
+| Service Bay | Lookup to Service Bay | Which bay it's booked in (empty for drafts) |
+| Scheduled Start / End | Date/Time | Booking time |
+| Type | Picklist: Routine Service, Repair, Inspection | Kind of job |
+| Status | Picklist: Draft, Scheduled, In Progress, Completed, Cancelled | Where the job is |
+| Odometer at Service | Number | Km reading when the job is done |
+| Total Parts Cost | Roll-up summary | Adds up the cost of all parts on the job |
+
+Job Part (vm_Job_Part__c):
+Links a job to a part, with a quantity. One job can use many parts, and one part can be used on many jobs, so this is the junction object.
+
+| Field | Type | What it's for |
+|---|---|---|
+| Maintenance Job | Master-detail | The job (deleting the job deletes its lines) |
+| Part | Lookup to Part | Which part is used |
+| Quantity | Number | How many |
+| Unit Cost | Currency | Copied from the part when the line is added |
+| Line Cost | Formula | Quantity × Unit Cost |
+
+Error Log (vm_Error_Log__c):
+
+Anything that fails (the VIN lookup, the nightly check, the reorder flow) writes a record here: where it happened, the error message and the record involved. This way, nothing fails silently.
+
+
+Other things I set up:
+
+Custom Metadata: Fleet Setting (vm_Fleet_Setting__mdt) :
+The business numbers live here, so they can be changed without touching code.
+
+| Record | Km interval | Day interval | Other |
+|---|---|---|---|
+| Van | 10,000 | 180 | |
+| Truck | 15,000 | 120 | |
+| Motorbike | 5,000 | 90 | |
+| Default | | | Workshop open 9:00, close 18:00; Fleet Manager's username |
+
+
+Validation rules
+- A job's end time must be after its start time.
+- A job needs a bay, start and end time unless it is still a Draft.
+- A Job Part quantity must be more than 0.
+- A VIN must be exactly 17 characters.
+
+Who can see and do what
+- Maintenance Jobs are Private: by default, people only see their own jobs.
+- A sharing rule shares every job that is not a Draft with the Mechanics public group, with Read/Write access. Drafts stay with the Fleet Manager while they are being planned.
+- Permission set Fleet Manager: full access to everything.
+- Permission set Mechanic: can view vehicles, parts and bays; can edit jobs; can add parts to jobs. Mechanics can't create jobs or change stock levels themselves.
+
+Assumptions I made
+
+The brief didn't cover everything, so I decided these myself:
+
+1. Low stock means Stock On Hand. The reorder alert compares the physical stock with the reorder level. Reserved parts are still in the store, so they still count.
+2. Back-to-back bookings are fine. A job ending at 12:00 and the next one starting at 12:00 in the same bay is not a clash.
+3. Cancelled jobs free the bay. A cancelled job doesn't block anyone.
+4. A completed job is final. It can't be reopened or cancelled, and its parts can't be changed. Otherwise stock could be taken out twice.
+5. A job holding parts can't be deleted. It has to be cancelled first, so the reserved parts go back to stock.
+6. Last service details come from the job. The last service date is the day the job is completed. The last service km is the "Odometer at Service" on the job, or the vehicle's current odometer if that was left empty.
+7. Never serviced means due. A vehicle with no last service date is treated as due.
+8. The batch doesn't create duplicates. If a vehicle already has a Draft, Scheduled or In Progress job, the nightly check skips it.
+9. Fleet Managers plan, mechanics do the work. Only Fleet Managers create and schedule jobs. Mechanics add parts and complete jobs they have access to.
+10. The Fleet Manager comes from Custom Metadata. They are found by the username saved there. If that user can't be found, the reorder Task goes to the Part's owner instead.
+11. A VIN is valid only when NHTSA says "0". Any error code from NHTSA means Invalid. If the website itself can't be reached, the vehicle stays Pending, and changing the VIN tries again.
+12. The workshop keeps the same hours every day (9:00–18:00), weekends included. Holidays are not considered.
+13. Slot suggestions look 14 days ahead and start on the next quarter hour, e.g. 10:15 or 10:30.
