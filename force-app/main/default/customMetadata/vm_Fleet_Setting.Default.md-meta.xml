@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>vm_Day_Interval__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>vm_Fleet_Manager_Username__c</field>
+        <value xsi:type="xsd:string">debjitg.25387e2395a1@agentforce.com</value>
+    </values>
+    <values>
+        <field>vm_Km_Interval__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>vm_Vehicle_Type__c</field>
+        <value xsi:type="xsd:string">Default</value>
+    </values>
+    <values>
+        <field>vm_Workshop_Close_Hour__c</field>
+        <value xsi:type="xsd:double">18.0</value>
+    </values>
+    <values>
+        <field>vm_Workshop_Open_Hour__c</field>
+        <value xsi:type="xsd:double">9.0</value>
+    </values>
+</CustomMetadata>

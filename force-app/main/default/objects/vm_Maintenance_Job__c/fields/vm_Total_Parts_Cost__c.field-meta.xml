@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>vm_Total_Parts_Cost__c</fullName>
+    <label>Total Parts Cost</label>
+    <summarizedField>vm_Job_Part__c.vm_Line_Cost__c</summarizedField>
+    <summaryForeignKey>vm_Job_Part__c.vm_Maintenance_Job__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>
