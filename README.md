@@ -139,3 +139,14 @@ The brief didn't cover everything, so I decided these myself:
 11. A VIN is valid only when NHTSA says "0". Any error code from NHTSA means Invalid. If the website itself can't be reached, the vehicle stays Pending, and changing the VIN tries again.
 12. The workshop keeps the same hours every day (9:00–18:00), weekends included. Holidays are not considered.
 13. Slot suggestions look 14 days ahead and start on the next quarter hour, e.g. 10:15 or 10:30.
+14. Workshop Planner LWC Interface
+
+The Workshop Planner will be implemented as a custom Lightning Web Component (LWC) with the following functionality:
+
+- Display a list of available vehicles.
+- Display an interactive workshop bay map showing all service bays.
+- Show the availability and booking status of each bay and its time slots.
+- Allow Fleet Managers to view available slots and select a suitable bay and time.
+- Provide slot booking functionality directly within the LWC.
+- The component will suggest the earliest available bay and time based on existing bookings and workshop operating hours.
+- The booking functionality will respect the existing bay clash detection logic to prevent overlapping reservations.
