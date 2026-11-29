@@ -62,14 +62,14 @@ public with sharing class WorkshopPlannerController {
     @AuraEnabled(cacheable=true)
     public static BayScheduleData getBaySchedule(Date day) {
         if (day == null) {
-            day = Date.today();
+            day = Date.today(); // if no date then today's date
         }
         Integer[] hours = workshopHours();
         BayScheduleData data = new BayScheduleData();
         data.openHour  = hours[0];
         data.closeHour = hours[1];
 
-        DateTime dayStart = DateTime.newInstance(day, Time.newInstance(0, 0, 0, 0));
+        DateTime dayStart = DateTime.newInstance(day, Time.newInstance(0, 0, 0, 0)); 
         DateTime dayEnd   = dayStart.addDays(1);
 
         Map<Id, BayRow> rowsByBay = new Map<Id, BayRow>();
@@ -324,20 +324,20 @@ public with sharing class WorkshopPlannerController {
 
     @TestVisible
     private static DateTime firstFreeStart(List<vm_Maintenance_Job__c> jobs, DateTime candidate,
-                                           Integer durationMinutes) {
-        for (vm_Maintenance_Job__c j : jobs) {
-            if (j.vm_Scheduled_End__c <= candidate) {
+                                           Integer durationMinutes) { // [10-10:30 , 11-12] , 11 , 60
+        for (vm_Maintenance_Job__c j : jobs) {  
+            if (j.vm_Scheduled_End__c <= candidate) { //10:30 <= 11 , back to loop , 12<=11 ->no
                 continue;                               
             }
-            if (j.vm_Scheduled_Start__c >= candidate.addMinutes(durationMinutes)) {
+            if (j.vm_Scheduled_Start__c >= candidate.addMinutes(durationMinutes)) { // 11>= 11+1=12 , break no execute
                 break;                                  
             }
-            candidate = j.vm_Scheduled_End__c;          
+            candidate = j.vm_Scheduled_End__c;// 12          
         }
         return candidate;
     }
 
-    
+    //done
     private static Integer[] workshopHours() {
         vm_Fleet_Setting__mdt d = vm_Fleet_Setting__mdt.getInstance('Default');
         Integer open  = (d != null && d.vm_Workshop_Open_Hour__c != null)
@@ -351,21 +351,21 @@ public with sharing class WorkshopPlannerController {
         return Decimal.valueOf(value.getTime() - dayStart.getTime()).divide(3600000, 2);
     }
 
-    
+    //10:22:15
     private static DateTime roundUpToStep(DateTime dt) {
-        DateTime trimmed = DateTime.newInstance(dt.date(), Time.newInstance(dt.hour(), dt.minute(), 0, 0));
-        if (trimmed < dt) {
-            trimmed = trimmed.addMinutes(1);
+        DateTime trimmed = DateTime.newInstance(dt.date(), Time.newInstance(dt.hour(), dt.minute(), 0, 0));//10:22:00
+        if (trimmed < dt) { // 10:22:00 < 10:22:15
+            trimmed = trimmed.addMinutes(1); // 10:23:00
         }
-        Integer remainder = Math.mod(trimmed.minute(), SLOT_STEP_MINUTES);
-        return remainder == 0 ? trimmed : trimmed.addMinutes(SLOT_STEP_MINUTES - remainder);
+        Integer remainder = Math.mod(trimmed.minute(), SLOT_STEP_MINUTES); //mod(23,15) =7
+        return remainder == 0 ? trimmed : trimmed.addMinutes(SLOT_STEP_MINUTES - remainder); // 15-7=8
     }
 
     private static String messageOf(Exception e) {
         return (e instanceof DmlException) ? ((DmlException) e).getDmlMessage(0) : e.getMessage();
     }
 
-   
+   //error
     private static AuraHandledException auraError(String message) {
         AuraHandledException e = new AuraHandledException(message);
         e.setMessage(message);

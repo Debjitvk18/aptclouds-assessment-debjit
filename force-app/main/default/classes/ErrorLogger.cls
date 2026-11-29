@@ -1,6 +1,6 @@
 public with sharing class ErrorLogger {
 
-    
+    //method overloading    
     public static void log(String source, Exception e, Id recordId, String logType) {
         logAll(new List<vm_Error_Log__c>{
             build(source, e.getMessage(), e.getStackTraceString(), recordId, logType)
@@ -25,7 +25,7 @@ public with sharing class ErrorLogger {
         );
     }
 
-
+    // insert the log in DB
     public static void logAll(List<vm_Error_Log__c> logs) {
         if (logs == null || logs.isEmpty()) {
             return;
