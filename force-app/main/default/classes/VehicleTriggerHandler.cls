@@ -1,8 +1,14 @@
 public with sharing class VehicleTriggerHandler {
 
+    
+    public static Boolean bypassVinDecode = false;
+
     public static void run(System.TriggerOperation op,
                            List<vm_Vehicle__c> newList,
                            Map<Id, vm_Vehicle__c> oldMap) {
+        if (bypassVinDecode) {
+            return;
+        }
         switch on op {
             when BEFORE_INSERT, BEFORE_UPDATE {
                 markPendingWhenVinChanges(newList, oldMap);
@@ -40,7 +46,6 @@ public with sharing class VehicleTriggerHandler {
         if (ids.isEmpty()) {
             return;
         }
-        
         if (Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
             ErrorLogger.log('VehicleTriggerHandler',
                 'Queueable limit reached; VIN decode skipped for ' + ids.size() + ' vehicle(s).',
