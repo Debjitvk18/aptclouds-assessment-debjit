@@ -1,0 +1,103 @@
+﻿=== Test Results
+TEST NAME                                                                               OUTCOME  MESSAGE  RUNTIME (MS)
+ServiceDueBatchTest.bulk200Vehicles_halfDueByKm_create100DraftJobs                      Pass              1714        
+ServiceDueBatchTest.dueByDays_createsDraftJob                                           Pass              322         
+ServiceDueBatchTest.finish_flagsLowParts_andUnflagsRestocked                            Pass              397         
+ServiceDueBatchTest.fleetManager_canRunBatch                                            Pass              2040        
+ServiceDueBatchTest.isDue_neverServiced_isDue                                           Pass              8           
+ServiceDueBatchTest.notDue_createsNoJob                                                 Pass              374         
+ServiceDueBatchTest.scheduler_execute_runsTheBatch                                      Pass              340         
+ServiceDueBatchTest.scheduler_schedulesNightlyAt2am                                     Pass              200         
+ServiceDueBatchTest.vehicleWithOpenJob_isSkipped                                        Pass              337         
+VinDecodeQueueableTest.bulkInsert200Vehicles_enqueuesOneJob                             Pass              672         
+VinDecodeQueueableTest.fleetManager_insertVehicle_isDecoded                             Pass              1321        
+VinDecodeQueueableTest.httpError_keepsPending_andLogsError                              Pass              201         
+VinDecodeQueueableTest.invalidVin_marksInvalid_andLogsError                             Pass              184         
+VinDecodeQueueableTest.updateWithoutVinChange_doesNotEnqueue                            Pass              152         
+VinDecodeQueueableTest.validVin_fillsMakeModelYear_andMarksValid                        Pass              136         
+VinDecodeQueueableTest.vinChangeOnUpdate_setsPending_andDecodesAgain                    Pass              232         
+VinDecodeQueueableTest.wrapper_parsesOnlyNeededFields                                   Pass              12          
+MaintenanceJobTriggerHandlerTest.backToBackJobs_andOtherBay_areAllowed                  Pass              586         
+MaintenanceJobTriggerHandlerTest.bulkComplete200Jobs_consumesStockAndUpdatesVehicles    Pass              5459        
+MaintenanceJobTriggerHandlerTest.bulkInsert200NonOverlappingJobs_allSucceed             Pass              1123        
+MaintenanceJobTriggerHandlerTest.bulkInsert200OverlappingJobs_onlyFirstSucceeds         Pass              538         
+MaintenanceJobTriggerHandlerTest.cancelledJob_doesNotBlockTheSlot                       Pass              199         
+MaintenanceJobTriggerHandlerTest.cancellingJob_releasesReservation                      Pass              307         
+MaintenanceJobTriggerHandlerTest.completingJob_consumesStock_andUpdatesVehicle          Pass              331         
+MaintenanceJobTriggerHandlerTest.deletingJobWithReservedParts_isBlocked_untilCancelled  Pass              821         
+MaintenanceJobTriggerHandlerTest.fleetManager_canScheduleAndCompleteJob                 Pass              1598        
+MaintenanceJobTriggerHandlerTest.mechanic_cannotDoubleBookAgainstJobTheyCannotSee       Pass              1173        
+MaintenanceJobTriggerHandlerTest.overlapWithSavedJob_isBlocked                          Pass              207         
+MaintenanceJobTriggerHandlerTest.reopeningCompletedJob_isBlocked                        Pass              408         
+MaintenanceJobTriggerHandlerTest.reschedulingIntoBookedSlot_isBlocked                   Pass              237         
+JobPartTriggerHandlerTest.addingLineToCompletedJob_isBlocked                            Pass              608         
+JobPartTriggerHandlerTest.addingLine_reservesStock_copiesCost_andRollsUp                Pass              288         
+JobPartTriggerHandlerTest.bulkInsert200Lines_oneOverStock_allBlocked                    Pass              210         
+JobPartTriggerHandlerTest.bulkInsert200Lines_withinStock_allReserved                    Pass              485         
+JobPartTriggerHandlerTest.changingPart_movesReservation                                 Pass              314         
+JobPartTriggerHandlerTest.changingQuantity_adjustsReservationByDelta                    Pass              540         
+JobPartTriggerHandlerTest.deletingLine_releasesReservation                              Pass              1469        
+JobPartTriggerHandlerTest.mechanic_canAddPartsToJobAssignedToThem                       Pass              1512        
+JobPartTriggerHandlerTest.notEnoughStock_isBlocked                                      Pass              411         
+JobPartTriggerHandlerTest.severalLinesSamePart_sameSave_totalExceedsStock_allBlocked    Pass              242         
+WorkshopPlannerControllerTest.addPartToJob_reservesStock_andRejectsBadInput             Pass              1002        
+WorkshopPlannerControllerTest.bookJobForVehicle_noVehicle_throws                        Pass              8           
+WorkshopPlannerControllerTest.bookJobForVehicle_reusesDraft_orCreatesNew                Pass              313         
+WorkshopPlannerControllerTest.completeJob_returnsVehicle_andConsumesStock               Pass              506         
+WorkshopPlannerControllerTest.getBaySchedule_returnsBaysAndJobHours                     Pass              247         
+WorkshopPlannerControllerTest.getJobDetail_missingJob_throws                            Pass              775         
+WorkshopPlannerControllerTest.getJobDetail_returnsJobAndLines                           Pass              382         
+WorkshopPlannerControllerTest.getVehicles_returnsServiceDueFirst                        Pass              140         
+WorkshopPlannerControllerTest.mechanic_canAddPartsToAssignedJob_andSeeIt                Pass              1762        
+WorkshopPlannerControllerTest.scheduleJob_setsBay_andBlocksDoubleBooking                Pass              407         
+WorkshopPlannerControllerTest.searchParts_findsBySku                                    Pass              106         
+WorkshopPlannerControllerTest.suggest_busyMorning_returnsRightAfterJob                  Pass              253         
+WorkshopPlannerControllerTest.suggest_emptyBay_returnsOpeningTime                       Pass              67          
+WorkshopPlannerControllerTest.suggest_fullDay_movesToNextDay                            Pass              230         
+WorkshopPlannerControllerTest.suggest_invalidInput_throws                               Pass              48          
+WorkshopPlannerControllerTest.suggest_noBays_throws                                     Pass              25          
+WorkshopPlannerControllerTest.suggest_secondBayFree_picksEarliestAcrossBays             Pass              265         
+PartReorderFlowTest.alreadyBelowLevel_furtherDrop_createsNoNewTask                      Pass              110         
+PartReorderFlowTest.bulk200PartsDropBelowLevel_create200Tasks                           Pass              5610        
+PartReorderFlowTest.stockAboveReorderLevel_createsNoTask                                Pass              72          
+PartReorderFlowTest.stockCrossesReorderLevel_createsTask                                Pass              154         
+
+
+=== Apex Code Coverage by Class
+CLASSES                       PERCENT  UNCOVERED LINES                                
+ErrorLogger                   65%      4,5,6,11,12,...      
+MaintenanceJobTriggerHandler  98%      205,206,207,208      
+MaintenanceJobTrigger         100%                          
+FleetSystemContext            100%                          
+JobPartTriggerHandler         97%      89,108,151           
+JobPartTrigger                100%                          
+VinDecodeResponse             100%                          
+VinDecodeQueueable            93%      66,67,68,78          
+VehicleTriggerHandler         80%      10,24,50,51,52,...   
+VehicleTrigger                100%                          
+ServiceDueBatch               87%      47,48,76,77,78,...   
+ServiceDueScheduler           71%      11,12                
+WorkshopPlannerController     94%      65,88,161,182,192,...
+
+
+=== Test Setup Time by Test Class for Run 707g700001FMklA
+TEST SETUP METHOD NAME     SETUP TIME
+  
+PartReorderFlowTest.setup  342       
+
+
+=== Test Summary
+NAME                 VALUE                              
+Outcome              Passed                             
+Tests Ran            62                                 
+Pass Rate            100%                               
+Fail Rate            0%                                 
+Skip Rate            0%                                 
+Test Run Id          707g700001FMklA                    
+Test Setup Time      342 ms                             
+Test Execution Time  40190 ms                           
+Test Total Time      40532 ms                           
+Org Id               00Dg700000RkIs3EAF                 
+Username             debjitg.25387e2395a1@agentforce.com
+Org Wide Coverage    92%                                
+
