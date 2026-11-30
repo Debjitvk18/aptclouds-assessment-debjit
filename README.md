@@ -17,7 +17,7 @@ All my objects, fields and settings start with 'vm_', so they are easy to tell a
 
 1. A vehicle is added. Someone types in the vehicle's VIN (the 17-character number every vehicle has). Salesforce looks the VIN up on the free NHTSA website and fills in the make, model and year by itself. If the VIN is wrong, the vehicle is marked Invalid and the problem is saved in the error log.
 
-2. Every night, the system checks which vehicles are due. Each vehicle type has its own rule. A van, for example, is due every 10,000 km or every 180 days, whichever comes first. For every vehicle that is due, the system creates a Draft maintenance job and ticks Service Due. The Fleet Manager gets a summary email.
+2. Every night at 2 AM, the system checks which vehicles are due. Each vehicle type has its own rule. A van, for example, is due every 10,000 km or every 180 days, whichever comes first. For every vehicle that is due, the system creates a Draft maintenance job and ticks Service Due. The Fleet Manager gets a summary email.
 
 3. The Fleet Manager books the job. On the Workshop Planner screen, they pick the vehicle and the system suggests the earliest free bay and time. They book it, and the job becomes Scheduled. If someone tries to put a job into a bay that is already busy at that time, Salesforce blocks it.
 
@@ -64,7 +64,7 @@ One record per item in the parts store.
 | Reorder Flag | Checkbox | Ticked by the nightly check when stock is low |
 
 Service Bay (vm_Service_Bay__c)
-One record per bay in the workshop, with an Acti checkbox.
+One record per bay in the workshop, with an Active checkbox.
 
 Maintenance Job (vm_Maintenance_Job__c) :
 
@@ -97,7 +97,7 @@ Error Log (vm_Error_Log__c):
 Anything that fails (the VIN lookup, the nightly check, the reorder flow) writes a record here: where it happened, the error message and the record involved. This way, nothing fails silently.
 
 
-Other things I set up:
+## Other things I set up:
 
 Custom Metadata: Fleet Setting (vm_Fleet_Setting__mdt) :
 The business numbers live here, so they can be changed without touching code.
@@ -110,21 +110,19 @@ The business numbers live here, so they can be changed without touching code.
 | Default | | | Workshop open 9:00, close 18:00; Fleet Manager's username |
 
 
-Validation rules
+## Validation rules :
 - A job's end time must be after its start time.
 - A job needs a bay, start and end time unless it is still a Draft.
 - A Job Part quantity must be more than 0.
 - A VIN must be exactly 17 characters.
 
-Who can see and do what
+## Who can see and do what :
 - Maintenance Jobs are Private: by default, people only see their own jobs.
 - A sharing rule shares every job that is not a Draft with the Mechanics public group, with Read/Write access. Drafts stay with the Fleet Manager while they are being planned.
 - Permission set Fleet Manager: full access to everything.
 - Permission set Mechanic: can view vehicles, parts and bays; can edit jobs; can add parts to jobs. Mechanics can't create jobs or change stock levels themselves.
 
-Assumptions I made
-
-The brief didn't cover everything, so I decided these myself:
+## Assumptions I made :
 
 1. Low stock means Stock On Hand. The reorder alert compares the physical stock with the reorder level. Reserved parts are still in the store, so they still count.
 2. Back-to-back bookings are fine. A job ending at 12:00 and the next one starting at 12:00 in the same bay is not a clash.
@@ -150,3 +148,39 @@ The Workshop Planner will be implemented as a custom Lightning Web Component (LW
 - Provide slot booking functionality directly within the LWC.
 - The component will suggest the earliest available bay and time based on existing bookings and workshop operating hours.
 - The booking functionality will respect the existing bay clash detection logic to prevent overlapping reservations.
+
+## Which  Automation Fire when :
+
+1. Saving or editing a vehicle:
+The vehicle VIN is labelled as Pending. A background process then searches for the VIN on the NHTSA website. A number of seconds later the system will insert details of the vehicle’s manufacturer, model and year. The VIN is then updated to Valid. Should the VIN be incorrect, it will be labelled as Invalid and an error will be added to the error log.
+
+2. Creating or re-booking a maintenance job :
+Salesforce will check to see if the relevant bay is free at the chosen time. Where it is not, the saving of the job is prevented and details of the conflicting job are provided.
+
+3. Adding a part to a job:
+The price of the part is added to the line. The system then checks if sufficient stock is available (stock in hand less stock on order). Provided there is, stock is put on order. Should there not be, addition of the part is prevented. Editing the number of parts affects the amount that is on order. Removal of a part line releases stock.
+
+4. Designating a job as Completed :
+Stock held on order for the job is permanently removed. Today is recorded as the most recent date the vehicle was serviced. The latest service km figure is also updated. And the Service Due box is deselected. Once a job is completed it cannot then be edited or re-opened.
+
+5. Canceling a job :
+Stock on order for that job is released back into stock.
+
+6. Attempting to remove a job which still has stock on order for it:
+This is prevented. Before a job can be deleted it must first be cancelled. This ensures stock on order is not indefinitely retained.
+
+7. Where stock of a part reaches, or falls under, its re-order point:
+An automated workflow generates a re-order task for the Fleet Manager and notifies them with a bell icon. Again, this is only activated once stock passes the re-order point – not on each subsequent save. Should issues occur, these are added to the error log.
+
+8. At 2am each night :
+A batch process analyses all vehicles. For those which should be serviced (either based on km or days elapsed since their last service, depending on the vehicle type), a Draft maintenance job is produced and the Service Due box is selected. However, if an active job already exists for the vehicle, neither of these actions will happen. In addition, items of stock which are at, or below, their re-order point are highlighted. The Fleet Manager is then emailed with a brief report concerning these.
+
+
+
+Gaps : 
+1. Vechical can book twice though it is already schedule.
+2. Planner always picks maintainace job's  date time by itself.
+3. Planner pick the bay itself.
+
+## Demo Video Link : 
+  https://drive.google.com/file/d/1e0V1OOEM2dbNong2X3VbxjN_ueHfmrLD/view?usp=drive_link
