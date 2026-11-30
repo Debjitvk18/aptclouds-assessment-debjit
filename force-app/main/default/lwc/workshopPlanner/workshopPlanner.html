@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Workshop Planner" icon-name="standard:service_appointment">
+        <div slot="actions">
+            <lightning-input type="date" label="Day" variant="label-inline"
+                             value={selectedDate} onchange={handleDateChange}></lightning-input>
+        </div>
+        <lightning-layout multiple-rows>
+            <lightning-layout-item size="12" medium-device-size="3">
+                <c-vehicle-list selected-vehicle-id={selectedVehicleId}
+                                onvehicleselect={handleVehicleSelect}></c-vehicle-list>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" medium-device-size="6">
+                <c-bay-schedule selected-date={selectedDate}
+                                selected-job-id={selectedJobId}
+                                highlight-vehicle-id={selectedVehicleId}
+                                onjobselect={handleJobSelect}></c-bay-schedule>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" medium-device-size="3">
+                <c-job-panel job-id={selectedJobId}
+                             vehicle-id={selectedVehicleId}
+                             selected-date={selectedDate}
+                             onjobchanged={handleJobChanged}></c-job-panel>
+            </lightning-layout-item>
+        </lightning-layout>
+    </lightning-card>
+</template>

@@ -1,0 +1,50 @@
+<template>
+    <div class="slds-p-around_small">
+        <div class="slds-text-title_caps slds-m-bottom_x-small">Bay schedule ({jobCount} jobs)</div>
+
+        <template lwc:if={isLoading}>
+            <div class="slds-is-relative slds-p-around_large">
+                <lightning-spinner alternative-text="Loading schedule" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:elseif={error}>
+            <div class="slds-text-color_error slds-p-around_small">{error}</div>
+        </template>
+        <template lwc:elseif={noBays}>
+            <div class="slds-text-color_weak slds-p-around_small">
+                No active service bays. Create a Service Bay to start planning.
+            </div>
+        </template>
+        <template lwc:else>
+            <div class="grid">
+                <div class="grid-row header-row">
+                    <div class="bay-label"></div>
+                    <div class="track">
+                        <template for:each={hours} for:item="h">
+                            <div key={h.key} class="hour-cell">{h.label}</div>
+                        </template>
+                    </div>
+                </div>
+                <template for:each={rows} for:item="bay">
+                    <div key={bay.bayId} class="grid-row">
+                        <div class="bay-label slds-truncate" title={bay.bayName}>{bay.bayName}</div>
+                        <div class="track">
+                            <template for:each={hours} for:item="h">
+                                <div key={h.key} class="hour-cell"></div>
+                            </template>
+                            <template for:each={bay.jobs} for:item="job">
+                                <div key={job.jobId} class={job.cssClass} style={job.style} title={job.title}
+                                     data-id={job.jobId} onclick={handleJobClick}>
+                                    <span class="slds-truncate">{job.vehicleName}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <template lwc:if={noJobs}>
+                <p class="slds-text-color_weak slds-p-top_small">No jobs booked for this day.</p>
+            </template>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,21 @@
+<template>
+    <lightning-card title="Service History" icon-name="standard:maintenance_plan">
+        <div class="slds-p-horizontal_small slds-is-relative">
+            <template lwc:if={isLoading}>
+                <div class="slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading history" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template lwc:elseif={hasRows}>
+                <lightning-datatable key-field="id" data={rows} columns={columns}
+                                     hide-checkbox-column></lightning-datatable>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_small">No completed services yet.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

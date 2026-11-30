@@ -1,0 +1,35 @@
+<template>
+    <div class="slds-p-around_small">
+        <div class="slds-text-title_caps slds-m-bottom_x-small">Vehicles ({dueCount} due)</div>
+        <lightning-input type="search" label="Search vehicles" variant="label-hidden"
+                         placeholder="Search by name or VIN" onchange={handleFilter}></lightning-input>
+
+        <template lwc:if={isLoading}>
+            <div class="slds-is-relative slds-p-around_large">
+                <lightning-spinner alternative-text="Loading vehicles" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template lwc:elseif={error}>
+            <div class="slds-text-color_error slds-p-around_small">{error}</div>
+        </template>
+        <template lwc:elseif={showEmpty}>
+            <div class="slds-text-color_weak slds-p-around_small">No vehicles found.</div>
+        </template>
+        <template lwc:else>
+            <ul class="vehicle-scroll slds-m-top_x-small">
+                <template for:each={rows} for:item="v">
+                    <li key={v.id} class={v.itemClass} data-id={v.id} onclick={handleSelect}>
+                        <div class="slds-grid slds-grid_align-spread">
+                            <div>
+                                <p class="slds-text-heading_small">{v.name}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">{v.subtitle}</p>
+                                <p class="slds-text-body_small">Odometer: {v.odometer}</p>
+                            </div>
+                            <span class={v.badgeClass}>{v.badgeLabel}</span>
+                        </div>
+                    </li>
+                </template>
+            </ul>
+        </template>
+    </div>
+</template>

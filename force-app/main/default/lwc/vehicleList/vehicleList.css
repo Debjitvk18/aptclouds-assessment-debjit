@@ -1,0 +1,4 @@
+.vehicle-scroll { max-height: 32rem; overflow-y: auto; }
+.vehicle-item { cursor: pointer; padding: 0.5rem; border-bottom: 1px solid #e5e5e5; border-left: 3px solid transparent; }
+.vehicle-item:hover { background: #f3f3f3; }
+.vehicle-item.selected { background: #e3f0fb; border-left-color: #0176d3; }

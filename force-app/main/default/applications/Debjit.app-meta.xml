@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#080B0E</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>FLEET MANAGEMENT</label>
+    <navType>Standard</navType>
+    <tabs>FLEET_MANAGEMENT</tabs>
+    <tabs>vm_Service_Bay__c</tabs>
+    <tabs>vm_Job_Part__c</tabs>
+    <tabs>vm_Maintenance_Job__c</tabs>
+    <tabs>vm_Part__c</tabs>
+    <tabs>vm_Vehicle__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>FLEET_MANAGEMENT_UtilityBar</utilityBar>
+</CustomApplication>

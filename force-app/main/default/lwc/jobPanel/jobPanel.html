@@ -1,0 +1,97 @@
+<template>
+    <div class="slds-p-around_small slds-is-relative">
+        <template lwc:if={isWorking}>
+            <lightning-spinner alternative-text="Working" size="small"></lightning-spinner>
+        </template>
+
+      
+        <div class="slds-box slds-box_x-small slds-m-bottom_small">
+            <div class="slds-text-title_caps slds-m-bottom_x-small">Plan a job</div>
+            <template lwc:if={canPlan}>
+                <lightning-input type="number" label="Duration (minutes)" value={durationMinutes}
+                                 min="15" step="15" onchange={handleDuration}></lightning-input>
+                <lightning-button class="slds-m-top_x-small" label="Suggest earliest slot"
+                                  icon-name="utility:clock" onclick={handleSuggest} disabled={isWorking}></lightning-button>
+                <template lwc:if={suggestion}>
+                    <div class="slds-m-top_small slds-p-around_x-small slds-theme_shade">
+                        <p><strong>{suggestion.bayName}</strong></p>
+                        <p>
+                            <lightning-formatted-date-time value={suggestion.startTime} weekday="short" day="2-digit"
+                                month="short" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            &nbsp;–&nbsp;
+                            <lightning-formatted-date-time value={suggestion.endTime} hour="2-digit"
+                                minute="2-digit"></lightning-formatted-date-time>
+                        </p>
+                        <lightning-button class="slds-m-top_x-small" variant="brand" label="Book this slot"
+                                          onclick={handleBook} disabled={isWorking}></lightning-button>
+                    </div>
+                </template>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">Select a vehicle to plan a job.</p>
+            </template>
+        </div>
+
+        <template lwc:if={hasJob}>
+            <template lwc:if={detailError}>
+                <div class="slds-text-color_error">{detailError}</div>
+            </template>
+            <template lwc:elseif={job}>
+                <div class="slds-text-heading_small">{job.Name} · {job.vm_Status__c}</div>
+                <p class="slds-text-body_small">Vehicle: {vehicleName}</p>
+                <p class="slds-text-body_small">Bay: {bayName}</p>
+                <p class="slds-text-body_small slds-m-bottom_x-small">
+                    Total parts cost:
+                    <lightning-formatted-number value={job.vm_Total_Parts_Cost__c}
+                                                format-style="currency"></lightning-formatted-number>
+                </p>
+
+                <template lwc:if={hasLines}>
+                    <lightning-datatable key-field="id" data={lines} columns={columns}
+                                         hide-checkbox-column></lightning-datatable>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak slds-m-vertical_x-small">No parts added yet.</p>
+                </template>
+
+                <template lwc:if={isClosed}>
+                    <p class="slds-text-color_weak slds-m-top_small">
+                        This job is {job.vm_Status__c}. Parts can no longer be changed.
+                    </p>
+                </template>
+                <template lwc:else>
+                    <div class="slds-m-top_small">
+                        <!-- <lightning-input type="search" label="Search parts" placeholder="Name or SKU"
+                                         onchange={handleSearch}></lightning-input> -->
+                        <template lwc:if={partsError}>
+                            <p class="slds-text-color_error">{partsError}</p>
+                        </template>
+                        <lightning-combobox label="Part" placeholder="Select a part" options={partOptions}
+                                            value={selectedPartId} onchange={handlePartChange}></lightning-combobox>
+                        <template lwc:if={selectedPart}>
+                            <p class={availabilityClass}>Available now: {selectedPartAvailable}</p>
+                        </template>
+                        <lightning-input type="number" label="Quantity" min="1" value={quantity}
+                                         onchange={handleQuantity}></lightning-input>
+                        <lightning-button class="slds-m-top_x-small" label="Add part" icon-name="utility:add"
+                                          onclick={handleAddPart} disabled={addDisabled}></lightning-button>
+                    </div>
+                    <div class="slds-m-top_medium">
+                        <lightning-input type="number" label="Odometer at service (km)" value={odometer}
+                                         onchange={handleOdometer}></lightning-input>
+                        <lightning-button class="slds-m-top_x-small" variant="success" label="Complete job"
+                                          onclick={handleComplete} disabled={completeDisabled}></lightning-button>
+                    </div>
+                </template>
+            </template>
+            <template lwc:else>
+                <div class="slds-is-relative slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading job" size="small"></lightning-spinner>
+                </div>
+            </template>
+        </template>
+        <template lwc:else>
+            <p class="slds-text-color_weak">Click a job in the schedule to see and edit its parts.</p>
+        </template>
+    </div>
+</template>
